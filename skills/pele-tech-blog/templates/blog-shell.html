@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{TITLE}}</title>
+  <meta name="claude:search" content="{{TWO_TO_FOUR_PLAIN_SENTENCES_ON_WHAT_THE_PAGE_IS}}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pele-animate@0.19.1/pele-animate.css" />
+  <style>
+    :root {
+      --bg: #f3f5f4;
+      --surface: #e9eeec;
+      --paper: #fcfdfd;
+      --border: #d5ddd9;
+      --border-strong: #bcc7c2;
+      --ink: #1b221f;
+      --ink-2: #44504a;
+      --ink-3: #56615c;
+      --accent: #1b685b;
+      --accent-soft: #e0efeb;
+      --warn: #8c5616;
+      --warn-soft: #f4ebdf;
+      --danger: #9e3830;
+      --danger-soft: #f6e6e4;
+      --code-bg: #e7ecea;
+      --font-display: "Newsreader", Georgia, serif;
+      --font-body: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --measure: 68ch;
+      --wide: 920px;
+      --radius: 12px;
+    }
+    [data-theme="dark"] {
+      --bg: #141716;
+      --surface: #1b1f1d;
+      --paper: #1f2422;
+      --border: #2b312e;
+      --border-strong: #3a423e;
+      --ink: #e4e8e5;
+      --ink-2: #adb8b1;
+      --ink-3: #929e97;
+      --accent: #66baa9;
+      --accent-soft: #1b2f2b;
+      --warn: #d4a056;
+      --warn-soft: #2b2317;
+      --danger: #df7b71;
+      --danger-soft: #2e1d1c;
+      --code-bg: #181c1a;
+      color-scheme: dark;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--bg); color: var(--ink); scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body { margin: 0; font-family: var(--font-body); font-size: 16.5px; line-height: 1.72; background: var(--bg); color: var(--ink); padding: 28px 20px 96px; }
+    ::selection { background: var(--accent-soft); color: var(--ink); }
+    a { color: var(--accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); text-underline-offset: 3px; }
+    a:hover { text-decoration-color: var(--accent); }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+    .shell { max-width: var(--wide); margin: 0 auto; }
+    .prose { max-width: var(--measure); margin-inline: auto; }
+    .topbar { max-width: var(--measure); margin: 0 auto 44px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border); font-size: 13.5px; color: var(--ink-3); }
+    .topbar a { color: var(--ink-2); text-decoration: none; }
+    .theme-btn { font: 500 13px var(--font-body); color: var(--ink-2); background: var(--paper); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+    header.article-head { max-width: var(--measure); margin: 0 auto 38px; }
+    h1 { font-family: var(--font-display); font-size: clamp(2.1rem, 4.4vw, 3.05rem); font-weight: 500; line-height: 1.12; letter-spacing: -0.025em; margin: 0 0 16px; text-wrap: balance; }
+    .deck { font-size: 1.14rem; line-height: 1.58; color: var(--ink-2); margin: 0 0 18px; }
+    .byline { font-size: 13.5px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 6px 14px; }
+    h2 { font-family: var(--font-display); font-size: clamp(1.45rem, 2.4vw, 1.8rem); font-weight: 500; line-height: 1.24; letter-spacing: -0.015em; margin: 54px 0 14px; text-wrap: balance; }
+    p { margin: 0 0 16px; }
+    ul, ol { margin: 0 0 18px; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+    code { font-family: var(--font-mono); font-size: 0.84em; background: var(--code-bg); padding: 2px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+    pre.code-block { font-family: var(--font-mono); font-size: 12.8px; line-height: 1.58; background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; overflow-x: auto; margin: 18px 0 22px; }
+    pre.code-block code { background: none; padding: 0; font-size: inherit; }
+    .code-compare { max-width: var(--wide); margin: 22px auto 30px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 780px) { .code-compare { grid-template-columns: 1fr; } }
+    .code-pane { background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+    .code-pane-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--border); background: var(--surface); font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+    .code-pane-head.before { background: var(--danger-soft); color: var(--danger); }
+    .code-pane-head.after { background: var(--accent-soft); color: var(--accent); }
+    .code-pane-head code { background: transparent; padding: 0; font-size: 11.5px; font-weight: 500; }
+    .code-pane pre.code-block { margin: 0; border: none; border-radius: 0; background: var(--code-bg); font-size: 12.2px; line-height: 1.55; padding: 14px 16px; flex: 1 1 auto; }
+    .callout { background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin: 24px auto; max-width: var(--measure); }
+    .callout.verdict { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, var(--border)); }
+    .callout.caution { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 30%, var(--border)); }
+    .callout-title { font-weight: 600; font-size: 14.5px; margin: 0 0 8px; }
+    .callout p:last-child { margin-bottom: 0; }
+    figure.diagram { position: relative; max-width: var(--wide); margin: 34px auto; background: var(--paper); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px 14px; }
+    figure.diagram .diagram-bar { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-bottom: 10px; }
+    figure.diagram .diagram-bar .diagram-title { display: none; margin-right: auto; font-size: 14px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    figure.diagram .diagram-zoom-group { display: none; align-items: center; gap: 4px; }
+    figure.diagram .diag-btn { display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px/1 var(--font-body); color: var(--ink-2); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 6px 11px; cursor: pointer; transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease; }
+    figure.diagram .diag-btn:hover { border-color: var(--border-strong); color: var(--ink); background: var(--paper); }
+    figure.diagram .diag-btn.icon-only { padding: 6px 9px; font-family: var(--font-mono); min-width: 30px; justify-content: center; }
+    figure.diagram .diag-btn svg { width: 14px; height: 14px; flex: 0 0 auto; }
+    figure.diagram.is-maximized { position: fixed; inset: 0; z-index: 9999; width: 100vw; height: 100dvh; max-width: none; margin: 0; border: none; border-radius: 0; padding: 16px 24px 18px; display: flex; flex-direction: column; background: var(--bg); }
+    figure.diagram.is-maximized .diagram-bar { flex: 0 0 auto; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    figure.diagram.is-maximized .diagram-bar .diagram-title { display: block; }
+    figure.diagram.is-maximized .diagram-zoom-group { display: inline-flex; }
+    figure.diagram .pa-scene { --pa-bg: var(--surface); --pa-solid: var(--accent); --pa-light: var(--accent-soft); --pa-stroke: 1.4; --pele-bg: var(--surface); --pele-fg: var(--ink); --pele-muted: var(--ink-2); --pele-line: var(--accent); --pele-surface: var(--paper); --pele-surface-alt: var(--accent-soft); --pele-border: var(--border-strong); --pele-accent: var(--accent); --pele-font: var(--font-body); --pele-radius: 8px; border-radius: 10px; padding: 22px 16px 16px; margin: 0; }
+    figure.diagram .pa-scene svg.pele { overflow: visible; }
+    figure.diagram.is-maximized .pa-scene { flex: 1 1 auto; min-height: 0; width: 100%; overflow: auto; display: flex; flex-direction: column; align-items: safe center; justify-content: safe center; padding: 28px 28px 20px; border: 1px solid var(--border); }
+    figure.diagram.is-maximized .pa-scene svg.pele { max-width: none !important; flex: 0 0 auto; }
+    figure.diagram.is-maximized .pa-scene .pa-controls { position: sticky; bottom: 0; z-index: 4; flex: 0 0 auto; margin-top: 16px; }
+    figure.diagram.is-maximized figcaption { flex: 0 0 auto; margin-top: 12px; }
+    figure.diagram.warn-tone .pa-scene { --pa-solid: var(--danger); --pa-light: var(--danger-soft); --pele-line: var(--danger); --pele-accent: var(--danger); --pele-surface-alt: var(--danger-soft); }
+    pre.mermaid { margin: 0; font-family: var(--font-mono); font-size: 13px; color: var(--ink-2); white-space: pre-wrap; padding: 12px; }
+    figcaption { margin-top: 12px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; }
+    figcaption .hint { font-size: 12.5px; color: var(--ink-3); }
+    .table-frame { max-width: var(--wide); margin: 26px auto; background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; min-width: 600px; }
+    th, td { text-align: left; vertical-align: top; padding: 11px 12px; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-3); }
+    tr:last-child td { border-bottom: none; }
+    tr.highlight td { background: var(--accent-soft); }
+    details.appendix { max-width: var(--wide); margin: 18px auto; background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; }
+    details.appendix summary { cursor: pointer; font-weight: 600; font-size: 15px; list-style: none; display: flex; justify-content: space-between; }
+    details.appendix summary::-webkit-details-marker { display: none; }
+    details.appendix summary::after { content: "Expand"; font-size: 12.5px; font-weight: 500; color: var(--accent); }
+    details.appendix[open] summary::after { content: "Collapse"; }
+    details.appendix .appendix-body { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+    hr.sep { border: none; border-top: 1px solid var(--border); max-width: var(--measure); margin: 48px auto 28px; }
+    footer.colophon { max-width: var(--measure); margin: 0 auto; font-size: 13.5px; color: var(--ink-3); }
+
+    /* Theme: follow the viewer unless data-theme says otherwise. The light palette is the bare :root block above. */
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #141716; --surface: #1b1f1d; --paper: #1f2422; --border: #2b312e; --border-strong: #3a423e;
+        --ink: #e4e8e5; --ink-2: #adb8b1; --ink-3: #929e97; --accent: #66baa9; --accent-soft: #1b2f2b;
+        --warn: #d4a056; --warn-soft: #2b2317; --danger: #df7b71; --danger-soft: #2e1d1c; --code-bg: #181c1a;
+        color-scheme: dark;
+      }
+    }
+
+    /* Explainers: a figure the reader operates. Stage, controls, then one sentence of narration. */
+    figure.explainer { max-width: var(--wide); margin: 34px auto; background: var(--paper); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px 14px; }
+    figure.explainer:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .ex-stage { background: var(--surface); border-radius: 10px; padding: 12px; overflow-x: auto; }
+    .ex-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .ex-btn { font: 500 12.5px/1 var(--font-body); color: var(--ink-2); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px; padding: 7px 13px; cursor: pointer; }
+    .ex-btn:hover { color: var(--ink); border-color: var(--accent); }
+    .ex-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); min-width: 64px; }
+    .ex-range { flex: 1 1 160px; min-width: 120px; accent-color: var(--accent); }
+    .ex-count { font: 500 12px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink-3); min-width: 9ch; text-align: right; }
+    .ex-narr { margin: 12px 0 0; min-height: 4.9em; font-size: 15px; line-height: 1.6; color: var(--ink); }
+    @media (max-width: 640px) { .ex-narr { min-height: 8em; } }
+    /* The sample explainer below. Give each figure's marks classes like these, coloured from the tokens. */
+    #sample svg { display: block; width: 100%; min-width: 620px; height: auto; }
+    #sample .slot { fill: var(--paper); stroke: var(--border); }
+    #sample .slot-label { font: 600 12px var(--font-body); fill: var(--ink-2); text-anchor: middle; }
+    #sample .token rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.3; }
+    #sample .token text { font: 500 11.5px var(--font-mono); fill: var(--ink); text-anchor: middle; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="topbar" aria-label="Article navigation">
+      <a href="index.html">&larr; Index</a>
+      <button class="theme-btn" id="themeToggle" type="button">Dark mode</button>
+    </nav>
+
+    <header class="article-head">
+      <h1>{{TITLE}}</h1>
+      <p class="deck">{{SUBTITLE}}</p>
+      <div class="byline"><span>{{DATE}}</span><span>&middot;</span><span>{{CONTEXT}}</span></div>
+    </header>
+
+    <article>
+      <div class="prose">
+        <p>{{OPENING_PARAGRAPH}}</p>
+      </div>
+
+      <div class="callout verdict">
+        <p class="callout-title">{{VERDICT_HEADLINE}}</p>
+        <p>{{VERDICT_BODY}}</p>
+      </div>
+
+      <!-- An explainer: a figure the reader operates. Delete it if the post has none. -->
+      <figure class="explainer" id="sample">
+        <div class="ex-stage"><svg viewBox="0 0 920 150" role="img" aria-label="{{WHAT_THE_FIGURE_SHOWS}}"></svg></div>
+        <div class="ex-controls"></div>
+        <p class="ex-narr" aria-live="polite"></p>
+        <figcaption>
+          <span><strong>Figure 1. {{CAPTION}}</strong></span>
+          <span class="hint">Play, or step with the buttons, the slider, or &larr;/&rarr; when the figure has focus</span>
+        </figcaption>
+      </figure>
+
+      <figure class="diagram">
+        <pre class="mermaid">flowchart LR
+  %% pa: autoplay 1=A 2=A>B 3=B>C
+  A@{ icon: "file-code", form: "square", h: 64, label: "Input" }
+  B@{ icon: "cpu", form: "square", h: 64, label: "Process" }
+  C@{ icon: "movie", form: "square", h: 64, label: "Output" }
+  A --> B --> C</pre>
+        <figcaption>
+          <span><strong>Figure 2. {{CAPTION}}</strong></span>
+          <span class="hint">Click diagram to step &middot; Space to pause &middot; &larr;/&rarr; keys &middot; Maximize to zoom</span>
+        </figcaption>
+      </figure>
+    </article>
+
+    <hr class="sep" />
+    <footer class="colophon">{{COLOPHON}}</footer>
+  </div>
+
+  <!-- D3 only when the page has an explainer. For a 3D scene use three.js instead (see SKILL.md section 3). -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+  <script>
+    // Theme: no attribute means "follow the viewer". The button pins one, and remembers it where storage works.
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('themeToggle');
+      const KEY = 'pele-blog-theme';
+      const current = () => root.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const label = () => { btn.textContent = current() === 'dark' ? 'Light mode' : 'Dark mode'; };
+      try { const saved = localStorage.getItem(KEY); if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved); } catch (e) {}
+      label();
+      new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      btn.addEventListener('click', () => {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem(KEY, next); } catch (e) {}
+      });
+    })();
+  </script>
+  <script>
+    // Explainer.stepper: the controls every stepped figure shares. render(step) draws that step from scratch and
+    // returns the narration as HTML, so any step can be reached from any other (slider, keys, Play).
+    window.Explainer = (function () {
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const duration = (ms) => (reduced ? 0 : ms);
+      function stepper(fig, { count, start = 0, interval = 1800, render, noun = 'step' }) {
+        const bar = fig.querySelector(':scope > .ex-controls');
+        const narr = fig.querySelector('.ex-narr');
+        const mk = (text, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ex-btn' + (cls ? ' ' + cls : ''); b.textContent = text; return b; };
+        const play = mk('Play', 'primary'), prev = mk('Back'), next = mk('Next');
+        const range = document.createElement('input');
+        range.type = 'range'; range.className = 'ex-range'; range.min = 0; range.max = count - 1; range.step = 1;
+        range.id = fig.id + '-range'; range.setAttribute('aria-label', 'Which ' + noun);
+        const counter = document.createElement('span'); counter.className = 'ex-count';
+        bar.append(play, prev, next, range, counter);
+        if (!fig.hasAttribute('tabindex')) fig.tabIndex = 0;
+        let at = -1, timer = null;
+        const stop = () => { if (timer) { clearInterval(timer); timer = null; play.textContent = 'Play'; } };
+        function go(n) {
+          n = Math.max(0, Math.min(count - 1, n));
+          if (n === at) return;
+          at = n; range.value = n;
+          counter.textContent = noun + ' ' + (n + 1) + ' / ' + count;
+          const html = render(n);
+          if (narr && html != null) narr.innerHTML = html;
+        }
+        play.addEventListener('click', () => {
+          if (timer) return stop();
+          if (at >= count - 1) go(0); else go(at + 1);
+          play.textContent = 'Pause';
+          timer = setInterval(() => { if (at >= count - 1) stop(); else go(at + 1); }, interval);
+        });
+        prev.addEventListener('click', () => { stop(); go(at - 1); });
+        next.addEventListener('click', () => { stop(); go(at + 1); });
+        range.addEventListener('input', () => { stop(); go(Number(range.value)); });
+        fig.addEventListener('keydown', (e) => {
+          if (e.target === range || e.target.closest('button')) return;
+          if (e.key === 'ArrowRight') { e.preventDefault(); stop(); go(at + 1); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); stop(); go(at - 1); }
+        });
+        go(start);
+        return { go: (n) => { stop(); go(n); }, get step() { return at; } };
+      }
+      return { stepper, duration, reduced };
+    })();
+  </script>
+  <script>
+    // Sample explainer: one token carried through three stages. Replace STEPS and the drawing with the real system.
+    (function () {
+      const fig = document.getElementById('sample');
+      if (!fig || !window.d3) return;
+      const svg = d3.select(fig).select('svg');
+      const STAGES = ['Queued', 'Checked', 'Written'];
+      const STEPS = [
+        { at: 0, text: 'The event waits in the queue. <code>{{REAL_NAME}}</code> has not been looked at yet.' },
+        { at: 1, text: 'Every check passes, so nothing stops it.' },
+        { at: 2, text: 'It is written down. From here on it is a fact.' },
+      ];
+      const x = d3.scaleBand().domain(d3.range(STAGES.length)).range([20, 900]).padding(0.12);
+      const slots = svg.selectAll('g.stage').data(STAGES).enter().append('g').attr('class', 'stage');
+      slots.append('rect').attr('class', 'slot').attr('x', (d, i) => x(i)).attr('y', 14).attr('width', x.bandwidth()).attr('height', 120).attr('rx', 10);
+      slots.append('text').attr('class', 'slot-label').attr('x', (d, i) => x(i) + x.bandwidth() / 2).attr('y', 38).text((d) => d);
+      const token = svg.append('g').attr('class', 'token');
+      token.append('rect').attr('x', -80).attr('y', -15).attr('width', 160).attr('height', 30).attr('rx', 7);
+      token.append('text').attr('y', 4).text('{{EVENT_NAME}}');
+      Explainer.stepper(fig, {
+        count: STEPS.length, start: 1, interval: 1800,
+        render(i) {
+          token.interrupt().transition().duration(Explainer.duration(480))
+            .attr('transform', `translate(${x(STEPS[i].at) + x.bandwidth() / 2},86)`);
+          return '<strong>Step ' + (i + 1) + '.</strong> ' + STEPS[i].text;
+        },
+      });
+    })();
+  </script>
+
+  <script type="module">
+    try {
+      // jsDelivr's raw ES modules, not esm.sh: a published Claude artifact may load scripts from cdn.jsdelivr.net/npm/
+      // but not from esm.sh. Use the raw files for pele-animate (its "+esm" bundles drop the icon packs) and
+      // "+esm" for pele. The packs import ../glyphs.js themselves, so they share one registry with `icons`.
+      const PA = 'https://cdn.jsdelivr.net/npm/pele-animate@0.19.1';
+      const [{ mount }, { watch, prepare }, { icons }] = await Promise.all([
+        import('https://cdn.jsdelivr.net/npm/pele@1.13.0/+esm'),
+        import(PA + '/pele-animate.js'),
+        import(PA + '/glyphs.js'),
+        // Import only the Tabler icon categories used by this page:
+        import(PA + '/tabler/document.js'),
+        import(PA + '/tabler/devices.js'),
+        import(PA + '/tabler/media.js')
+      ]);
+      for (const el of document.querySelectorAll('pre.mermaid')) {
+        const src = el.textContent || '';
+        mount(el, prepare(src), { icons });
+        watch(el, src, { interval: 1350, hold: 2600 });
+      }
+    } catch (err) {
+      console.warn('Pele mount skipped:', err);
+    }
+    initDiagramMaximize();
+
+    function initDiagramMaximize() {
+      const EXPAND_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+      const CLOSE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+      let active = null;
+
+      const sizeSvg = (state) => {
+        const svg = state.fig.querySelector('svg.pele');
+        const scene = state.fig.querySelector('.pa-scene');
+        if (!svg || !scene) return;
+        const vb = svg.viewBox && svg.viewBox.baseVal;
+        const natW = (vb && vb.width) || parseFloat(svg.getAttribute('width') || '0') || svg.getBoundingClientRect().width;
+        const natH = (vb && vb.height) || parseFloat(svg.getAttribute('height') || '0') || svg.getBoundingClientRect().height;
+        if (!natW || !natH) return;
+        const availW = Math.max(320, scene.clientWidth - 56);
+        const availH = Math.max(240, scene.clientHeight - 110);
+        const fitScale = Math.min(availW / natW, availH / natH, 2.4);
+        const w = Math.round(natW * fitScale * state.zoom);
+        const h = Math.round(natH * fitScale * state.zoom);
+        svg.style.width = w + 'px';
+        svg.style.height = h + 'px';
+        state.resetBtn.textContent = state.zoom === 1 ? 'Fit' : Math.round(state.zoom * 100) + '%';
+      };
+
+      const closeActive = () => {
+        if (!active) return;
+        const { fig, placeholder, maxBtn, prevOverflow } = active;
+        const svg = fig.querySelector('svg.pele');
+        if (svg) { svg.style.width = ''; svg.style.height = ''; }
+        fig.classList.remove('is-maximized');
+        if (placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
+        document.body.style.overflow = prevOverflow;
+        maxBtn.innerHTML = EXPAND_SVG + '<span>Maximize</span>';
+        maxBtn.setAttribute('aria-label', 'Maximize diagram');
+        maxBtn.setAttribute('aria-expanded', 'false');
+        active = null;
+        maxBtn.focus();
+      };
+
+      for (const fig of document.querySelectorAll('figure.diagram')) {
+        const captionTitle = fig.querySelector('figcaption strong')?.textContent?.trim() || 'Diagram';
+        const bar = document.createElement('div');
+        bar.className = 'diagram-bar';
+
+        const title = document.createElement('span');
+        title.className = 'diagram-title';
+        title.textContent = captionTitle;
+
+        const zoomGroup = document.createElement('div');
+        zoomGroup.className = 'diagram-zoom-group';
+
+        const outBtn = document.createElement('button');
+        outBtn.type = 'button';
+        outBtn.className = 'diag-btn icon-only';
+        outBtn.setAttribute('aria-label', 'Zoom out');
+        outBtn.textContent = '−';
+
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'diag-btn';
+        resetBtn.setAttribute('aria-label', 'Reset zoom to fit');
+        resetBtn.textContent = 'Fit';
+
+        const inBtn = document.createElement('button');
+        inBtn.type = 'button';
+        inBtn.className = 'diag-btn icon-only';
+        inBtn.setAttribute('aria-label', 'Zoom in');
+        inBtn.textContent = '+';
+
+        zoomGroup.append(outBtn, resetBtn, inBtn);
+
+        const maxBtn = document.createElement('button');
+        maxBtn.type = 'button';
+        maxBtn.className = 'diag-btn';
+        maxBtn.setAttribute('aria-label', 'Maximize diagram');
+        maxBtn.setAttribute('aria-expanded', 'false');
+        maxBtn.innerHTML = EXPAND_SVG + '<span>Maximize</span>';
+
+        bar.append(title, zoomGroup, maxBtn);
+        fig.insertBefore(bar, fig.firstChild);
+
+        const setZoom = (next) => {
+          if (!active || active.fig !== fig) return;
+          active.zoom = Math.max(0.5, Math.min(2.5, Math.round(next * 100) / 100));
+          sizeSvg(active);
+        };
+
+        outBtn.addEventListener('click', (e) => { e.stopPropagation(); setZoom((active?.zoom ?? 1) - 0.25); });
+        inBtn.addEventListener('click', (e) => { e.stopPropagation(); setZoom((active?.zoom ?? 1) + 0.25); });
+        resetBtn.addEventListener('click', (e) => { e.stopPropagation(); setZoom(1); });
+
+        maxBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (active && active.fig === fig) { closeActive(); return; }
+          if (active) closeActive();
+          const placeholder = document.createElement('div');
+          placeholder.style.height = fig.getBoundingClientRect().height + 'px';
+          placeholder.style.margin = getComputedStyle(fig).margin;
+          fig.parentNode?.insertBefore(placeholder, fig);
+          const prevOverflow = document.body.style.overflow;
+          document.body.style.overflow = 'hidden';
+          fig.classList.add('is-maximized');
+          maxBtn.innerHTML = CLOSE_SVG + '<span>Close</span>';
+          maxBtn.setAttribute('aria-label', 'Close maximized diagram');
+          maxBtn.setAttribute('aria-expanded', 'true');
+          active = { fig, placeholder, maxBtn, resetBtn, prevOverflow, zoom: 1 };
+          requestAnimationFrame(() => {
+            if (active && active.fig === fig) {
+              sizeSvg(active);
+              fig.querySelector('.pa-scene')?.focus({ preventScroll: true });
+            }
+          });
+        });
+      }
+
+      window.addEventListener('resize', () => { if (active) sizeSvg(active); });
+      window.addEventListener('keydown', (e) => {
+        if (!active) return;
+        if (e.key === 'Escape') { e.preventDefault(); closeActive(); }
+        else if (e.key === '+' || e.key === '=') { e.preventDefault(); active.zoom = Math.min(2.5, active.zoom + 0.25); sizeSvg(active); }
+        else if (e.key === '-') { e.preventDefault(); active.zoom = Math.max(0.5, active.zoom - 0.25); sizeSvg(active); }
+        else if (e.key === '0') { e.preventDefault(); active.zoom = 1; sizeSvg(active); }
+      });
+    }
+  </script>
+</body>
+</html>
