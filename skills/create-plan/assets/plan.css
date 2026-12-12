@@ -1,18 +1,30 @@
 :root {
-  --bg: #fffcf0; --fg: #100f0f; --muted: #6f6e69; --line: #dad8ce; --surface: #f2f0e5; --surface-alt: #e6e4d9;
-  --accent: #205ea6; --ok: #66800b; --warn: #ad8301; --err: #af3029;
-  --font: ui-sans-serif, system-ui, -apple-system, "Inter", sans-serif;
-  --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, monospace;
-  --measure: 68ch;
-  --syn-kw: #5e409d; --syn-str: #66800b; --syn-num: #ad8301; --syn-type: #205ea6; --syn-fn: #24837b; --syn-com: #878580; --syn-add: #66800b; --syn-del: #af3029;
+  /* The pele-tech-blog palette: cool mineral paper, soft charcoal moss when dark. The first block is the blog shell's
+     own names, which the Pele figures read; the second maps this page's older names onto them. */
+  --bg: #f3f5f4; --surface: #e9eeec; --paper: #fcfdfd; --border: #d5ddd9; --border-strong: #bcc7c2;
+  --ink: #1b221f; --ink-2: #44504a; --ink-3: #56615c; --accent: #1b685b; --accent-soft: #e0efeb;
+  --danger: #9e3830; --danger-soft: #f6e6e4; --code-bg: #e7ecea;
+  --fg: var(--ink); --muted: var(--ink-3); --line: var(--border); --surface-alt: #dfe6e3;
+  --ok: #1b685b; --warn: #8c5616; --err: var(--danger);
+  --font: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-body: var(--font);
+  --font-display: "Newsreader", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: var(--mono);
+  --measure: 68ch; --wide: 920px; --radius: 12px;
+  --syn-kw: #5e409d; --syn-str: #4f6a0c; --syn-num: #8c5616; --syn-type: #205ea6; --syn-fn: #1b685b; --syn-com: #56615c; --syn-add: #4f6a0c; --syn-del: #9e3830;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #100f0f; --fg: #cecdc3; --muted: #878580; --line: #343331; --surface: #1c1b1a; --surface-alt: #282726;
-    --accent: #4385be; --ok: #879a39; --warn: #d0a215; --err: #d14d41;
-    --syn-kw: #8b7ec8; --syn-str: #879a39; --syn-num: #d0a215; --syn-type: #4385be; --syn-fn: #3aa99f; --syn-com: #6f6e69; --syn-add: #879a39; --syn-del: #d14d41;
+    --bg: #141716; --surface: #1b1f1d; --paper: #1f2422; --border: #2b312e; --border-strong: #3a423e;
+    --ink: #e4e8e5; --ink-2: #adb8b1; --ink-3: #929e97; --accent: #66baa9; --accent-soft: #1b2f2b;
+    --danger: #df7b71; --danger-soft: #2e1d1c; --code-bg: #181c1a; --surface-alt: #262c29;
+    --ok: #66baa9; --warn: #d4a056;
+    --syn-kw: #a79be0; --syn-str: #9fb357; --syn-num: #d4a056; --syn-type: #7fb0e0; --syn-fn: #66baa9; --syn-com: #929e97; --syn-add: #9fb357; --syn-del: #df7b71;
+    color-scheme: dark;
   }
 }
+h1, h2 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.015em; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 24px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -102,7 +114,7 @@ main .prose .codeblock, main section > .codeblock { margin: 12px 0; }
 .chosen b { color: var(--ok); font-weight: 600; }
 .open { color: var(--warn); }
 
-iframe.viz { display: block; width: 100%; max-width: 1040px; height: 640px; transition: height .2s ease; border: 1px solid var(--line); border-radius: 14px; margin: 18px 0 8px; background: var(--bg); }
+iframe.viz-retired { display: block; width: 100%; max-width: 1040px; height: 640px; transition: height .2s ease; border: 1px solid var(--line); border-radius: 14px; margin: 18px 0 8px; background: var(--bg); }
 .component-block { margin: 18px 0 26px; max-width: 1040px; }
 .component-block figcaption { font-size: 14.5px; color: var(--muted); margin-bottom: 10px; }
 .component-block figcaption b { color: var(--fg); font-weight: 600; }

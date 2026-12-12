@@ -27,7 +27,7 @@ One JSON object. Prose fields are Markdown and are rendered; keep them to short 
   ],
 
   "diagrams": [
-    { "id": "lifecycle", "spec": { /* a viz-explainer spec: state-explorer, event-stream or architecture-map */ } }
+    { "id": "lifecycle", "spec": { /* a figure spec for the pele-tech-blog explainer: { kind, question, diagram, steps } */ } }
   ],
 
   "decisions": [
@@ -38,7 +38,7 @@ One JSON object. Prose fields are Markdown and are rendered; keep them to short 
       "chosen": "two-events",                            // required unless status is draft
       "by": "pratos", "at": "2026-10-27",
       "why": "One paragraph.",
-      "viz": { /* a viz-explainer decision-report spec; it renders locked on the chosen option */ }
+      "viz": { /* a decision-report spec for the pele-tech-blog explainer; a chosen one is marked in the table */ }
     }
   ],
 

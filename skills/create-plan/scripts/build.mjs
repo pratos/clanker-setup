@@ -1,17 +1,25 @@
-// plan.json → plan.html. Validates the plan's rules, renders prose, embeds viz-explainer artifacts and live UI blocks,
+// plan.json → plan.html. Validates the plan's rules, renders prose, draws its diagrams and decision reports with Pele (the pele-tech-blog skill's explainer), embeds live UI blocks,
 // and carries the source JSON inside the page so an agent can read the HTML alone.
 //   bun build.mjs docs/plans/2026-10-28-resolve-thread.plan.json            → writes the .html next to it
 //   bun build.mjs <plan.json> <out.html>
 //   bun build.mjs <plan.json> --check                                       → validate only
-import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, basename, relative } from 'node:path';
+import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { tmpdir } from 'node:os';
-import { spawnSync } from 'node:child_process';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const vizDir = [join(here, '..', '..', 'viz-explainer')].find((d) => existsSync(join(d, 'scripts', 'build.mjs')));
-const { load } = await import(join(vizDir ?? join(here, '..', '..', 'viz-explainer'), 'scripts', 'load.mjs'));
+// Diagrams and decision reports are Pele figures, built by the pele-tech-blog skill. It usually sits
+// beside this one, but an agent that keeps its skills elsewhere (~/.agents/skills, a checkout of the
+// repo that writes it) may hold the only copy, so look there before giving up.
+const peleDir = [
+  join(here, '..', '..', 'pele-tech-blog'),
+  join(homedir(), '.agents', 'skills', 'pele-tech-blog'),
+  join(homedir(), '.claude', 'skills', 'pele-tech-blog'),
+].find((d) => existsSync(join(d, 'scripts', 'explain.mjs')));
+if (!peleDir) { console.error('✗ the pele-tech-blog skill is not installed where create-plan looks for it (~/.pi/agent/skills/pele-tech-blog, ~/.agents/skills/pele-tech-blog, ~/.claude/skills/pele-tech-blog); plan pages draw their diagrams with it'); process.exit(1); }
+const pele = await import(join(peleDir, 'scripts', 'explain.mjs'));
+const { load } = pele;
 const { marked } = await load('marked', '18.1.2', here);
 const history = await import(join(here, 'history.mjs'));
 
@@ -34,7 +42,7 @@ need(Array.isArray(plan.phases) && plan.phases.length > 0, 'at least one phase i
 need(Array.isArray(plan.notDoing) && plan.notDoing.length > 0, 'notDoing is required: name what is out of scope');
 
 const diagrams = new Map((plan.diagrams ?? []).map((d) => [d.id, d]));
-for (const d of plan.diagrams ?? []) need(d.id && d.spec, `diagram ${d.id ?? '?'} needs an id and a viz-explainer spec`);
+for (const d of plan.diagrams ?? []) need(d.id && d.spec, `diagram ${d.id ?? '?'} needs an id and a figure spec (question, diagram, steps)`);
 
 for (const d of plan.decisions ?? []) {
   need(d.id && d.question, 'every decision needs an id and a question');
@@ -191,15 +199,26 @@ const contract = (k) => ['md', 'markdown'].includes((k.lang ?? '').toLowerCase()
 const mdi = (s) => marked.parseInline(String(s ?? ''), { gfm: true });
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-const tmp = mkdtempSync(join(tmpdir(), 'plan-'));
-function vizFrame(spec, label) {
-  if (!vizDir) return `<p class="note">viz-explainer is not installed next to this skill; the diagram "${esc(label)}" is in the plan JSON.</p>`;
-  const sp = join(tmp, `${slug(label)}.json`), op = join(tmp, `${slug(label)}.html`);
-  writeFileSync(sp, JSON.stringify(spec));
-  const r = spawnSync('bun', [join(vizDir, 'scripts', 'build.mjs'), sp, op], { encoding: 'utf8' });
-  if (r.status !== 0) { console.error(r.stdout + r.stderr); console.error(`✗ diagram "${label}" did not build`); process.exit(1); }
-  return `<iframe class="viz" title="${esc(spec.question ?? label)}" allow="fullscreen" allowfullscreen srcdoc="${esc(readFileSync(op, 'utf8'))}"></iframe>`;
+// Every figure is built before the page is assembled, because Pele checks each diagram's source first.
+// A figure sits in the page itself (no frame): Pele draws it in the browser and pele-animate steps it.
+const figures = new Map();
+async function prepare(spec, label) {
+  if (figures.has(label)) return;
+  try {
+    const built = await pele.explain(spec, { label: slug(label) });
+    for (const w of built.warnings) console.warn(`! ${w}`);
+    figures.set(label, built.html);
+  } catch (e) { console.error(`✗ diagram "${label}" did not build\n${e.message}`); process.exit(1); }
 }
+const usedDiagrams = [plan.approachDiagram, ...plan.phases.map((ph) => ph.diagram)].filter((id) => id && diagrams.has(id));
+for (const id of usedDiagrams) await prepare(diagrams.get(id).spec, id);
+for (const d of plan.decisions ?? []) {
+  if (!d.viz) continue;
+  const label = (d.options ?? []).find((o) => o.id === d.chosen)?.label ?? d.chosen;
+  await prepare(d.chosen ? { ...d.viz, decision: { optionId: d.chosen, label, by: { name: d.by ?? 'unknown' }, at: d.at ?? '' } } : d.viz, `decision-${d.id}`);
+}
+const peleFigure = (label) => figures.get(label) ?? '';
+const peleParts = pele.pageParts({ iconCategories: plan.icons ?? [] });
 
 const tokens = plan.design?.tokens ?? {};
 const tokenCss = [
@@ -250,7 +269,7 @@ function phase(ph, i) {
   return `<section class="phase" id="${esc(ph.id)}">
     <header class="phase-head"><h2><span class="phase-num">Phase ${i + 1}</span> ${esc(ph.name)}</h2><span class="pill pill-${slug(state)}">${state} · ${d}/${n}</span></header>
     ${md(ph.goal)}
-    ${ph.diagram ? vizFrame(diagrams.get(ph.diagram).spec, ph.diagram) : ''}
+    ${ph.diagram ? peleFigure(ph.diagram) : ''}
     <h3>Changes</h3>${lede('changes')}<ul class="changes">${changes}</ul>
     ${(ph.components ?? []).length ? `<h3>Components</h3>${ph.components.map(component).join('')}` : ''}
     <h3>Done when</h3>${lede('done')}
@@ -267,8 +286,8 @@ function decision(d) {
     ${chosen ? `<p class="chosen">Chosen: <b>${esc(chosen)}</b>${d.by ? ` · ${esc(d.by)}` : ''}${d.at ? ` · ${esc(d.at)}` : ''}</p>` : `<p class="open">Not decided yet. A final plan has no open questions.</p>`}
     ${d.why ? md(d.why) : ''}
     ${d.viz ? (d.chosen
-      ? `<details class="report"><summary>Compare the ${(d.viz.options ?? []).length} options</summary>${vizFrame({ ...d.viz, decision: { optionId: d.chosen, label: chosen, by: { name: d.by ?? 'unknown' }, at: d.at ?? '' } }, `decision-${d.id}`)}</details>`
-      : vizFrame(d.viz, `decision-${d.id}`)) : ''}
+      ? `<details class="report"><summary>Compare the ${(d.viz.options ?? []).length} options</summary>${peleFigure(`decision-${d.id}`)}</details>`
+      : peleFigure(`decision-${d.id}`)) : ''}
   </article>`;
 }
 
@@ -336,7 +355,9 @@ const html = `<!doctype html>
     for (const f of document.querySelectorAll('iframe')) if (f.contentWindow === e.source && !f.classList.contains('is-expanded')) f.style.height = Math.min(Math.max(h + 4, 60), 2400) + 'px';
   });
 </script>
-<style>${readFileSync(join(here, '..', 'assets', 'plan.css'), 'utf8')}</style>
+${peleParts.links}
+<style>${readFileSync(join(here, '..', 'assets', 'plan.css'), 'utf8')}
+${peleParts.css}</style>
 </head>
 <body>
 <div class="layout">
@@ -356,7 +377,7 @@ const html = `<!doctype html>
   <section id="end"><h2>Where we end up</h2>${md(plan.endState ?? '')}</section>
   ${vocabularySection(plan.vocabulary)}
   <section id="not"><h2>Not doing</h2>${lede('not')}<ul>${plan.notDoing.map((x) => `<li>${mdi(x)}</li>`).join('')}</ul></section>
-  ${plan.approach ? `<section id="approach"><h2>Approach</h2>${md(plan.approach)}${plan.approachDiagram && diagrams.has(plan.approachDiagram) ? vizFrame(diagrams.get(plan.approachDiagram).spec, plan.approachDiagram) : ''}</section>` : ''}
+  ${plan.approach ? `<section id="approach"><h2>Approach</h2>${md(plan.approach)}${plan.approachDiagram && diagrams.has(plan.approachDiagram) ? peleFigure(plan.approachDiagram) : ''}</section>` : ''}
   ${(plan.decisions ?? []).length ? `<section id="decisions"><h2>Decisions</h2>${lede('decisions')}${plan.decisions.map(decision).join('')}</section>` : ''}
   ${plan.design ? designBlock(plan.design) : ''}
   ${plan.phases.map(phase).join('')}
@@ -390,9 +411,9 @@ const html = `<!doctype html>
   const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) links.forEach((a) => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + e.target.id)); }, { rootMargin: '-20% 0px -70% 0px' });
   targets.forEach((t) => io.observe(t));
 </script>
+${peleParts.script}
 </body>
 </html>
 `;
 writeFileSync(outPath, html);
-rmSync(tmp, { recursive: true, force: true });
 console.log(`✓ ${basename(planPath)} → ${outPath} · ${visible} words, ${readMinutes} min read${recorded ? ` · v${recorded.v} recorded` : versions.length ? ` · v${versions.at(-1).v}` : ''}${warnings.length ? ` (${warnings.length} warning${warnings.length > 1 ? 's' : ''})` : ''}`);

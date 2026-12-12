@@ -1,6 +1,6 @@
 ---
 name: create-plan
-description: Create an implementation plan as a formatted HTML page built from a small JSON file, with viz-explainer diagrams and decision reports embedded, inline UI components and a design language for UI work, and code limited to contracts. Use for /create_plan, "plan this ticket", "write a plan for", or before any change that spans more than one phase. The same JSON is what implement, iterate and validate read and update.
+description: Create an implementation plan as a formatted HTML page built from a small JSON file, with Pele diagrams and decision reports (the pele-tech-blog skill) drawn in the page, inline UI components and a design language for UI work, and code limited to contracts. Use for /create_plan, "plan this ticket", "write a plan for", or before any change that spans more than one phase. The same JSON is what implement, iterate and validate read and update.
 ---
 
 # create-plan
@@ -14,7 +14,7 @@ Source of truth: `docs/plans/YYYY-MM-DD-slug.plan.json` (or `thoughts/shared/pla
 1. **Read what you were given, fully.** Ticket, linked docs, research, prior plans. Do this yourself before spawning anything.
 2. **Research in parallel.** Claude Code: spawn `codebase-locator`, `codebase-analyzer` and `codebase-pattern-finder` agents in one message, plus `web-search-researcher` or the DeepWiki MCP for a library question. pi: `rg`, `fd`, `read`. Wait for all of them, then read the files they name.
 3. **Say what you understood in five lines or fewer**, with file:line references. Ask only what the code cannot answer. Claude Code: `AskUserQuestion` with real options; pi: `clarify`. Never a paragraph of questions.
-4. **Turn every design choice into a decision report**, never a prose "Option A or B?". Explore the options (separate threads or quick spikes), then build a viz-explainer decision report with the four axes and add it to `decisions`. The person picks; record `chosen`, `by`, `at` and one paragraph of `why`.
+4. **Turn every design choice into a decision report**, never a prose "Option A or B?". Explore the options (separate threads or quick spikes), then write a decision report spec (the pele-tech-blog skill's explainer: options compared on the same axes, each with its diagram) and add it to `decisions`. The person picks; record `chosen`, `by`, `at` and one paragraph of `why`.
 5. **Agree the phases** as a list of one-line names first. Each phase ends in something that can be verified on its own.
 6. **Write the plan JSON** (`references/plan-schema.md`). Add a diagram where a reader would otherwise reconstruct flow or state in their head: a state explorer for a lifecycle, an event-stream story for "what happens", an architecture step from the project map.
 7. **If the plan touches UI**, load `impeccable` before writing the design block and the components, and `animate` if anything moves. Add the design tokens the components use, and one component per new piece of UI with its real states: default, empty, error, loading, done, the state a flag hides. Use the product's real copy. See `references/ui-blocks.md`.
@@ -47,6 +47,6 @@ Source of truth: `docs/plans/YYYY-MM-DD-slug.plan.json` (or `thoughts/shared/pla
 
 - `references/plan-schema.md`: every field, with the GH-12 example.
 - `references/ui-blocks.md`: the design block and components.
-- `scripts/build.mjs`: JSON in, validated page out, and a version recorded when the plan changed. Uses `../viz-explainer` for diagrams and decision reports.
+- `scripts/build.mjs`: JSON in, validated page out, and a version recorded when the plan changed. Uses `../pele-tech-blog/scripts/explain.mjs` for diagrams and decision reports.
 - `scripts/history.mjs`: versions: record, list, at, diff, backfill from git and transcripts.
 - `assets/example.plan.json` and `assets/example.plan.html`: a real plan to copy.
