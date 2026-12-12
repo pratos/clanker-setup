@@ -194,24 +194,26 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
-    # Prerequisite CLI tools (replaces pi-prereqs.sh)
-    home.packages = with pkgs; [
-      bat
-      delta
-      glow
-    ];
+    home = {
+      # Prerequisite CLI tools (replaces pi-prereqs.sh)
+      packages = with pkgs; [
+        bat
+        delta
+        glow
+      ];
 
-    # Sync skills, extensions, and settings into ~/.pi/agent/ via copy
-    # (not home.file symlinks — Pi's config dir is mutable)
-    home.activation.piSync =
-      lib.hm.dag.entryAfter ["writeBoundary"] ''
+      # Sync skills, extensions, and settings into ~/.pi/agent/ via copy
+      # (not home.file symlinks — Pi's config dir is mutable)
+      activation.piSync = lib.hm.dag.entryAfter ["writeBoundary"] ''
         ${piSync}
       '';
 
-    # Run `pi install` for each npm package during activation
-    home.activation.piBootstrap = lib.mkIf (!cfg.skipBootstrap)
-      (lib.hm.dag.entryAfter ["piSync"] ''
-        ${piBootstrap}
-      '');
+      # Run `pi install` for each npm package during activation
+      activation.piBootstrap =
+        lib.mkIf (!cfg.skipBootstrap)
+        (lib.hm.dag.entryAfter ["piSync"] ''
+          ${piBootstrap}
+        '');
+    };
   };
 }
