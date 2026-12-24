@@ -33,6 +33,19 @@ flakeSrc: {
     echo "pi sync: copying skills"
     ${pkgs.rsync}/bin/rsync -a --delete "${flakeSrc}/skills/" "$PI_DIR/skills/"
 
+    # Codex and Antigravity (agy) read their own skill folders. Link each shared
+    # skill into them, and never replace a folder that is not one of our links.
+    for agent_dir in "$HOME/.codex/skills" "$HOME/.gemini/skills" "$HOME/.agents/skills"; do
+      mkdir -p "$agent_dir"
+      for skill in "$PI_DIR/skills"/*/; do
+        name="$(basename "$skill")"
+        if [ -L "$agent_dir/$name" ] || [ ! -e "$agent_dir/$name" ]; then
+          ln -sfn "$PI_DIR/skills/$name" "$agent_dir/$name"
+        fi
+      done
+    done
+    echo "pi sync: linked skills for codex and agy"
+
     echo "pi sync: copying extensions"
     ${pkgs.rsync}/bin/rsync -a --delete --exclude='node_modules' "${flakeSrc}/extensions/" "$PI_DIR/extensions/"
 

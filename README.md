@@ -6,7 +6,7 @@ Skills, extensions, and settings for [Pi coding agent](https://github.com/marioz
 
 | Path                | Syncs to                    | Description                                                 |
 | ------------------- | --------------------------- | ----------------------------------------------------------- |
-| `skills/`           | `~/.pi/agent/skills/`   | Custom skills (Pi)                                        |
+| `skills/`           | `~/.pi/agent/skills/`   | Custom skills (Pi), linked into `~/.codex/skills`, `~/.gemini/skills` and `~/.agents/skills` |
 | `extensions/`       | `~/.pi/agent/extensions/`   | Custom Pi extensions                                        |
 | `pi/settings.json`  | `~/.pi/agent/settings.json` | Pi settings                                                 |
 | `pi/mcp.json`       | `~/.pi/agent/mcp.json`      | MCP server config                                           |

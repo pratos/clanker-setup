@@ -89,6 +89,19 @@ sync_configs() {
 		echo "→ Synced skills → $SKILLS_DEST"
 	fi
 
+	# --- Codex and Antigravity (agy): link each shared skill, never replace a real folder ---
+	local agent_dir skill name
+	for agent_dir in "${CODEX_HOME:-$HOME/.codex}/skills" "$HOME/.gemini/skills" "$HOME/.agents/skills"; do
+		mkdir -p "$agent_dir"
+		for skill in "$SKILLS_DEST"/*/; do
+			name="$(basename "$skill")"
+			if [ -L "$agent_dir/$name" ] || [ ! -e "$agent_dir/$name" ]; then
+				ln -sfn "$SKILLS_DEST/$name" "$agent_dir/$name"
+			fi
+		done
+	done
+	echo "→ Linked skills for codex and agy"
+
 	# --- Extensions (exclude node_modules from delete) ---
 	if [ -d "$ROOT/extensions" ]; then
 		if command -v rsync >/dev/null 2>&1; then
